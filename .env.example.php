@@ -31,3 +31,6 @@ const DB_PASSWORD = '';
 
 // Database charset to be used
 const DB_CHARSET = 'utf8mb4';
+
+// Session ID cookie name
+const SESSION_ID_COOKIE_NAME = 'PHPSESSID';

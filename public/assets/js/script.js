@@ -95,6 +95,16 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
         errors.push('Vous devez saisir un message.');
     }
 
+    // Reset form
+    function resetContactForm() {
+        document.getElementById('contactFormName').value = '';
+        document.getElementById('contactFormEmail').value = '';
+        document.getElementById('contactFormPhone').value = '';
+        document.getElementById('contactFormMessage').value = '';
+        document.getElementById('contactFormTerms').checked = false;
+        document.getElementById('errorForm').innerHTML = "";
+    }
+
     if (errors.length > 0) {
         document.getElementById('errorForm').innerHTML = errorMessage(errors.join('<br>'));
     } else {
@@ -111,21 +121,15 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
             }
             return response.json();
         }).then(data => {
-            if (data.status === 'success') {
+            if (data.success) {
                 document.getElementById('errorForm').innerHTML = successMessage('Votre message a bien été envoyé.');
 
                 setTimeout(() => {
-                    // Reset form
-                    document.getElementById('contactFormName').value = '';
-                    document.getElementById('contactFormEmail').value = '';
-                    document.getElementById('contactFormPhone').value = '';
-                    document.getElementById('contactFormMessage').value = '';
-                    document.getElementById('contactFormTerms').checked = false;
-                    document.getElementById('errorForm').innerHTML = "";
+                    resetContactForm();
                 }, 3000);
 
             } else {
-                throw new Error(data.error || 'Unknown error');
+                document.getElementById('errorForm').innerHTML = errorMessage(data.message);
             }
         }).catch(error => {
             document.getElementById('errorForm').innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
@@ -587,8 +591,12 @@ newUserForm.addEventListener('submit', (event) => {
 
         return response.json();
     }).then(result => {
-        console.log('Success:', result);
-        moveOutNewUserFrame();
+        console.log('Server response :', result);
+        if (result['success'])
+            moveOutNewUserFrame();
+        else {
+            newUserError.innerHTML = errorMessage('Erreur du serveur : ' + result['message']);
+        }
     }).catch(error => {
         newUserError.innerHTML = errorMessage('Erreur du serveur. Impossible de traiter votre demande.');
         console.error('Error:', error);

@@ -1,5 +1,5 @@
 <?php
-require_once 'common.php';
+require_once '../../src/common.php';
 
 // Get the raw POST data
 $json = file_get_contents('php://input');

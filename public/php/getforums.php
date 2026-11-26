@@ -1,5 +1,5 @@
 <?php
-require_once 'common.php';
+require_once '../../src/common.php';
 
 $pdo = getDBConnection();
 

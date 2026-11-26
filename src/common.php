@@ -1,10 +1,4 @@
 <?php
-session_start();
-
-// --- CSRF token: generate if missing ---
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
 
 if (file_exists('../../.env.php')) {
     // Get local configuration file
@@ -12,6 +6,14 @@ if (file_exists('../../.env.php')) {
 } elseif (file_exists('../../.env.example.php')) {
     // Get sample configuration file
     require '../../.env.example.php';
+}
+
+session_name(SESSION_ID_COOKIE_NAME);
+session_start();
+
+// --- CSRF token: generate if missing ---
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
 function getDBConnection()
