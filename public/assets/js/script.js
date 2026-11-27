@@ -298,6 +298,7 @@ async function doUserLogin(username, password) {
 
 function requestLogin(caller) {
     const loginForm = document.getElementById("loginForm");
+    const createUserForm = document.getElementById("createUserForm");
     const loginError = document.getElementById("loginError");
     loginError.innerHTML = "";
 
@@ -312,6 +313,7 @@ function requestLogin(caller) {
         setTimeout(() => {
             loginForm.removeEventListener('submit', submitLogin);
             loginForm.removeEventListener('reset', undoLogin);
+            createUserForm.removeEventListener('submit', registerLogin);
             loginFrame.style.display = "none";
             loginFrame.style.animation = "";
         }, 500);
@@ -364,10 +366,21 @@ function requestLogin(caller) {
         moveOutLoginFrame();
     }
 
+    function registerLogin(event) {
+        event.preventDefault();
+
+        moveOutLoginFrame();
+
+        newUserFrame.style.display = 'block';
+        newUserFrame.style.animation = "moveIn 0.5s forwards";
+        newUserError.innerHTML = "";
+    }
+
     moveInLoginFrame();
 
     loginForm.addEventListener('reset', undoLogin);
     loginForm.addEventListener('submit', submitLogin);
+    createUserForm.addEventListener('submit', registerLogin);
 }
 
 /* Manage new forum and review requests */
@@ -561,7 +574,6 @@ addReview.addEventListener('click', () => {
 /* Create new user functions */
 
 const newUserFrame = document.getElementById("newUserFrame");
-const createUserForm = document.getElementById("createUserForm");
 const newUserError = document.getElementById("newUserError");
 
 function moveOutNewUserFrame() {
@@ -572,16 +584,6 @@ function moveOutNewUserFrame() {
         newUserFrame.style.animation = "";
     }, 500);
 }
-
-createUserForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    moveOutLoginFrame();
-
-    newUserFrame.style.display = 'block';
-    newUserFrame.style.animation = "moveIn 0.5s forwards";
-    newUserError.innerHTML = "";
-});
 
 const newUserForm = document.getElementById("newUserForm");
 
