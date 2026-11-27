@@ -1,12 +1,6 @@
 <?php
 require_once '../../src/common.php';
 
-// Get the raw POST data
-$json = file_get_contents('php://input');
-
-// Decode the JSON data into a PHP array
-$data = json_decode($json, true);
-
 $jsonResponse = [
     'message' => '',
     'success' => false
@@ -14,10 +8,28 @@ $jsonResponse = [
 
 header('Content-Type: application/json');
 
+// Get the raw POST data
+$json = file_get_contents('php://input');
+if ($json === false) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Missing required datas';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+// Decode the JSON data into a PHP array
+$data = json_decode($json, true);
+if ($data === false) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Invalid JSON sent';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
 // Check if decoding the JSON data failed
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     http_response_code(400);
-    $jsonResponse['message'] = 'Invalid JSON';
+    $jsonResponse['message'] = 'Invalid JSON sent';
     echo json_encode($jsonResponse);
     exit;
 }
@@ -25,17 +37,9 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
 // Validate required fields
 if (empty($data['name']) || empty($data['email']) || empty($data['phone']) || empty($data['message'])) {
     http_response_code(400);
-    $jsonResponse['message'] = 'Missing required fields';
+    $jsonResponse['message'] = 'Missing JSON required fields';
     echo json_encode($jsonResponse);
     exit;
-}
-
-// Load existing database
-$databaseFile = '../../data/contacts.json';
-$database = [];
-
-if (file_exists($databaseFile)) {
-    $database = json_decode(file_get_contents($databaseFile), true);
 }
 
 // Cleanup user transmitted datas
@@ -70,26 +74,18 @@ if (!$phoneIsValid) {
     exit;
 }
 
-
 // Add contact data with timestamp
 $contact = [
-    'date' => date('d/m/Y'),
     'name' => $name,
     'email' => $email,
     'phone' => $phone,
     'message' => $message,
-    'puballowed' => $puballowed 
+    'puballowed' => $puballowed
 ];
 
-if (!isset($database['contacts'])) {
-    $database['contacts'] = [];
-}
-
-$database['contacts'][] = $contact;
-
-// Save back to file
-if (!file_put_contents($databaseFile, json_encode($database, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))) {
-    error_log("Contact form received : Unable to save for " . $data['name']);
+$pdo = getDBConnection();
+if (!addContactForm($pdo, $contact)) {
+    error_log("Error: Failed to add contact form for " . $data['name']);
     $jsonResponse['message'] = 'Erreur du serveur. Votre message n\'a pas été transmis.';
     echo json_encode($jsonResponse);
     exit;

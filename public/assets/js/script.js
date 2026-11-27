@@ -1,5 +1,6 @@
 /* Global variables */
 
+let havePHPBackend = true;
 let loggedIn = false;
 
 /* General functions */
@@ -144,6 +145,10 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
 
             } else {
                 document.getElementById('errorForm').innerHTML = errorMessage(data.message);
+
+                setTimeout(() => {
+                    document.getElementById('errorForm').innerHTML = "";
+                }, 5000);
             }
         }).catch(error => {
             document.getElementById('errorForm').innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
@@ -240,6 +245,13 @@ async function getJsonData() {
     }
 
     if ((reviewBase.length === 0) || (forumBase.length === 0)) {
+        /*
+         * No php / database available on server
+         * Fallback to static json database for demo
+         */
+
+        havePHPBackend = false;
+
         try {
             const response = await fetch('./assets/json/database.json')
 
@@ -265,20 +277,6 @@ getJsonData();
 
 const loginFrame = document.getElementById("loginFrame");
 
-function moveInLoginFrame() {
-    loginFrame.style.display = "block";
-    loginFrame.style.animation = "moveIn 0.5s forwards";
-}
-
-function moveOutLoginFrame() {
-    loginFrame.style.animation = "moveOut 0.5s forwards";
-
-    setTimeout(() => {
-        loginFrame.style.display = "none";
-        loginFrame.style.animation = "";
-    }, 500);
-}
-
 async function doUserLogin(username, password) {
     const response = await fetch('./php/login.php', {
         method: 'POST',
@@ -293,7 +291,7 @@ async function doUserLogin(username, password) {
     }
 
     const data = await response.json();
-    const logged = data.loggedIn;
+    const logged = data.success;
 
     return logged;
 }
@@ -303,13 +301,23 @@ function requestLogin(caller) {
     const loginError = document.getElementById("loginError");
     loginError.innerHTML = "";
 
-    moveInLoginFrame();
+    function moveInLoginFrame() {
+        loginFrame.style.display = "block";
+        loginFrame.style.animation = "moveIn 0.5s forwards";
+    }
 
-    loginForm.addEventListener('reset', () => {
-        moveOutLoginFrame();
-    });
+    function moveOutLoginFrame() {
+        loginFrame.style.animation = "moveOut 0.5s forwards";
 
-    loginForm.addEventListener('submit', (event) => {
+        setTimeout(() => {
+            loginForm.removeEventListener('submit', submitLogin);
+            loginForm.removeEventListener('reset', undoLogin);
+            loginFrame.style.display = "none";
+            loginFrame.style.animation = "";
+        }, 500);
+    }
+
+    function submitLogin(event) {
         event.preventDefault();
 
         // Get form data
@@ -350,50 +358,45 @@ function requestLogin(caller) {
             loginError.innerHTML = errorMessage('Erreur du serveur. Impossible de traiter votre demande.');
             console.error('Error:', error);
         });
-    });
+    }
+
+    function undoLogin() {
+        moveOutLoginFrame();
+    }
+
+    moveInLoginFrame();
+
+    loginForm.addEventListener('reset', undoLogin);
+    loginForm.addEventListener('submit', submitLogin);
 }
 
 /* Manage new forum and review requests */
 
 const newForumFrame = document.getElementById("newForumFrame");
 
-function moveInForumFrame() {
-    newForumFrame.style.display = "block";
-    newForumFrame.style.animation = "moveIn 0.5s forwards";
-}
-
-function moveOutForumFrame() {
-    newForumFrame.style.animation = "moveOut 0.5s forwards";
-
-    setTimeout(() => {
-        newForumFrame.style.display = "none";
-        newForumFrame.style.animation = "";
-    }, 500);
-}
-
 const newReviewFrame = document.getElementById("newReviewFrame");
 
-function moveInReviewFrame() {
-    newReviewFrame.style.display = "block";
-    newReviewFrame.style.animation = "moveIn 0.5s forwards";
-}
-
-function moveOutReviewFrame() {
-    newReviewFrame.style.animation = "moveOut 0.5s forwards";
-
-    setTimeout(() => {
-        newReviewFrame.style.display = "none";
-        newReviewFrame.style.animation = "";
-    }, 500);
-}
-
 function requestForum() {
-    moveInForumFrame();
-
     const newForumForm = document.getElementById("newForumForm");
     const forumError = document.getElementById("forumError");
 
-    newForumForm.addEventListener('submit', (event) => {
+    function moveInForumFrame() {
+        newForumFrame.style.display = "block";
+        newForumFrame.style.animation = "moveIn 0.5s forwards";
+    }
+
+    function moveOutForumFrame() {
+        newForumFrame.style.animation = "moveOut 0.5s forwards";
+
+        setTimeout(() => {
+            newForumForm.removeEventListener('submit', submitForum);
+            newForumForm.removeEventListener('reset', undoForum);
+            newForumFrame.style.display = "none";
+            newForumFrame.style.animation = "";
+        }, 500);
+    }
+
+    function submitForum(event) {
         event.preventDefault();
 
         // Get form data
@@ -429,7 +432,7 @@ function requestForum() {
             }
             return response.json();
         }).then(data => {
-            if (data.status === 'success') {
+            if (data.success) {
                 // Reset form
                 forumError.innerHTML = successMessage('Votre message a bien été envoyé.');
                 setTimeout(() => {
@@ -444,20 +447,39 @@ function requestForum() {
             forumError.innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
             console.error('There has been a problem with your fetch operation:', error);
         });
-    });
+    }
 
-    newForumForm.addEventListener('reset', () => {
+    function undoForum() {
         moveOutForumFrame();
-    });
+    }
+
+    moveInForumFrame();
+    newForumForm.addEventListener('submit', submitForum);
+    newForumForm.addEventListener('reset', undoForum);
 }
 
 function requestReview() {
-    moveInReviewFrame();
 
     const newReviewForm = document.getElementById("newReviewForm");
     const reviewError = document.getElementById("reviewError");
 
-    newReviewForm.addEventListener('submit', (event) => {
+    function moveInReviewFrame() {
+        newReviewFrame.style.display = "block";
+        newReviewFrame.style.animation = "moveIn 0.5s forwards";
+    }
+
+    function moveOutReviewFrame() {
+        newReviewFrame.style.animation = "moveOut 0.5s forwards";
+
+        setTimeout(() => {
+            newReviewForm.removeEventListener('submit', submitReview);
+            newReviewForm.removeEventListener('reset', undoReview);
+            newReviewFrame.style.display = "none";
+            newReviewFrame.style.animation = "";
+        }, 500);
+    }
+
+    function submitReview(event) {
         event.preventDefault();
 
         // Get form data
@@ -469,6 +491,7 @@ function requestReview() {
         });
 
         // Check form data
+        data['message'] = data['message'].trim();
 
         if (data['message'].length < 50) {
             reviewError.innerHTML = errorMessage('Complétez votre message ( minimun 50 caractères ) !');
@@ -493,7 +516,7 @@ function requestReview() {
             }
             return response.json();
         }).then(data => {
-            if (data.status === 'success') {
+            if (data.success) {
                 // Reset form
                 reviewError.innerHTML = successMessage('Votre message a bien été envoyé.');
                 setTimeout(() => {
@@ -508,11 +531,15 @@ function requestReview() {
             reviewError.innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
             console.error('There has been a problem with your fetch operation:', error);
         });
-    });
+    }
 
-    newReviewForm.addEventListener('reset', () => {
+    function undoReview() {
         moveOutReviewFrame();
-    });
+    }
+
+    moveInReviewFrame();
+    newReviewForm.addEventListener('submit', submitReview);
+    newReviewForm.addEventListener('reset', undoReview);
 }
 
 const addForum = document.getElementById('addForum');

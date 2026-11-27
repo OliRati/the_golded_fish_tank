@@ -9,6 +9,7 @@ USE `thegoldedfishtank`;
 
 DROP TABLE IF EXISTS `message`;
 DROP TABLE IF EXISTS `user`;
+DROP TABLE IF EXISTS `contact`;
 
 CREATE TABLE
     `user` (
@@ -32,4 +33,16 @@ CREATE TABLE
         PRIMARY KEY (`id_message`),
         KEY `id_user` (`id_user`),
         CONSTRAINT `message_itbf` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`) ON DELETE CASCADE
+    ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
+CREATE TABLE
+    `contact` (
+        `id_contact` int NOT NULL AUTO_INCREMENT,
+        `contact_date` DATETIME NOT NULL,
+        `name` varchar(256) NOT NULL,
+        `email` varchar(256) NOT NULL,
+        `phone` varchar(128) NOT NULL,
+        `message` varchar(1024) NOT NULL,
+        `puballowed` BOOLEAN,
+        PRIMARY KEY (`id_contact`)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

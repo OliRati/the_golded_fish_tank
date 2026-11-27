@@ -92,7 +92,7 @@ function addForumMessage($pdo, $id_user, $message)
     $state = $stmt->execute([
         ':type' => 'forum',
         ':id_user' => $id_user,
-        ':message_date' => date("Y-m-d h:m:s"),
+        ':message_date' => date("Y-m-d G:i:s"),
         ':question' => $message,
         ':validation' => 'no'
     ]);
@@ -128,19 +128,35 @@ function addReviewMessage($pdo, $id_user, $message)
 {
     date_default_timezone_set('GMT');
 
-    $sql = "INSERT INTO `message` ( `type`, `id_user`, `message_date`, `question`, `validation` ) VALUES
-            ( :type, :id_user, :message_date, :question, :validation );";
+    $sql = "INSERT INTO `message` ( `type`, `id_user`, `message_date`, `question`, `validation` )
+            VALUES ( :type, :id_user, :message_date, :question, :validation );";
     $stmt = $pdo->prepare($sql);
     $state = $stmt->execute([
         ':type' => 'review',
         ':id_user' => $id_user,
-        ':message_date' => date("Y-m-d h:m:s"),
+        ':message_date' => date("Y-m-d G:i:s"),
         ':question' => $message,
         ':validation' => 'no'
     ]);
 
-    if ($state)
-        return true;
+    return $state;
+}
 
-    return false;
+function addContactForm($pdo, $contactForm)
+{
+    date_default_timezone_set('GMT');
+
+    $sql = "INSERT INTO `contact` ( `contact_date`, `name`, `email`, `phone`, `message`, `puballowed` )
+            VALUES ( :contact_date, :name, :email, :phone, :message, :puballowed );";
+    $stmt = $pdo->prepare($sql);
+    $state = $stmt->execute([
+        ':contact_date' => date("Y-m-d G:i:s"),
+        ':name' => $contactForm['name'],
+        ':email' => $contactForm['email'],
+        ':phone' => $contactForm['phone'],
+        ':message' => $contactForm['message'],
+        ':puballowed' => ($contactForm['puballowed'] === "true") ? '1' : '0'
+        ]);
+
+    return $state;
 }

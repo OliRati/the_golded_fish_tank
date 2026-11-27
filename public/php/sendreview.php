@@ -1,44 +1,91 @@
 <?php
 require_once '../../src/common.php';
 
+// Init the JSON response
+$jsonResponse = [
+    'message' => '',
+    'success' => false
+];
+
+header('Content-Type: application/json');
+
 // Get the raw POST data
 $json = file_get_contents('php://input');
+if ($json === false) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Missing required datas';
+    echo json_encode($jsonResponse);
+    exit;
+}
 
 // Decode the JSON data into a PHP array
 $data = json_decode($json, true);
+if ($data === false) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Invalid JSON sent';
+    echo json_encode($jsonResponse);
+    exit;
+}
 
 // Check if decoding the JSON data failed
-if (json_last_error() !== JSON_ERROR_NONE) {
+if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     http_response_code(400);
-    echo json_encode(['error' => 'Invalid JSON']);
+    $jsonResponse['message'] = 'Invalid JSON sent';
+    echo json_encode($jsonResponse);
     exit;
 }
 
-// Validate required fields
-if (empty($data['message'])) {
+if (!isset($data['message'])) {
     http_response_code(400);
-    echo json_encode(['error' => 'Missing required fields']);
+    $jsonResponse['message'] = 'Missing required field';
+    echo json_encode($jsonResponse);
     exit;
 }
-
-// Init the JSON response
-$jsonData = array();
 
 // Clean up message string
 $message = trim(strip_tags($data['message']));
 
-if (isset($_SESSION['user_id'])) {
-    $id_user = $_SESSION['user_id'];
-    $pdo = getDBConnection();
-    $result = addReviewMessage($pdo, $id_user, $message);
-} else {
-    $result = false;
-    error_log("Trying to send review message without user_id defined !!!");
+// Validate required fields
+if (empty($data['message'])) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Missing required fields content';
+    echo json_encode($jsonResponse);
+    exit;
 }
 
-// Add status to the JSON response
-$jsonData['status'] = $result ? 'success' : 'failed';
+if (strlen($data['message']) < 50) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Message fields too short (min 50)';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+if (strlen($data['message']) > 512) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Message fields too long (max 512)';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+if (!isset($_SESSION['user_id'])) {
+    error_log("Trying to send review message without user_id defined !!!");
+    $jsonResponse['message'] = 'Authentification requise';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+$id_user = $_SESSION['user_id'];
+$pdo = getDBConnection();
+$result = addReviewMessage($pdo, $id_user, $message);
+
+if (!$result) {
+    $jsonResponse['message'] = 'Erreur du serveur. Votre avis n\'a pas été transmis.';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+$jsonResponse['message'] = 'Votre avis à bien été transmis.';
+$jsonResponse['success'] = true;
 
 // Return JSON response
-header('Content-Type: application/json');
-echo json_encode($jsonData);
+echo json_encode($jsonResponse);
