@@ -69,6 +69,11 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
         data[key] = value;
     });
 
+    data['name'] = data['name'].trim();
+    data['email'] = data['email'].trim();
+    data['phone'] = data['phone'].trim();
+    data['message'] = data['message'].trim();
+
     // Get checkbox data
     if (document.getElementById('contactFormTerms').checked) {
         data['puballowed'] = 'true';
@@ -83,11 +88,20 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
         errors.push('Vous devez saisir un Nom valide.');
     }
 
-    if (data['email'] === '') {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data['email'])) {
         errors.push('Vous devez saisir un email valide.');
     }
 
-    if (data['phone'] === '') {
+    const phoneDigits = data['phone'].replace(/[^0-9]/g, '');
+    let normalizedPhone = phoneDigits;
+    if (phoneDigits.startsWith('0033')) {
+        normalizedPhone = '0' + phoneDigits.substring(4);
+    } else if (phoneDigits.startsWith('33') && phoneDigits.length === 11) {
+        normalizedPhone = '0' + phoneDigits.substring(2);
+    }
+
+    if (!/^0[1-9][0-9]{8}$/.test(normalizedPhone)
+        || !/^[0-9\s().+-]+$/.test(data['phone'])) {
         errors.push('Vous devez saisir un numéro de téléphone valide.');
     }
 
