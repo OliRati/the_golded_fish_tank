@@ -35,7 +35,7 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     exit;
 }
 
-if (!isset($data['message'])) {
+if (!isset($data['message']) || !is_string($data['message'])) {
     http_response_code(400);
     $jsonResponse['message'] = 'Missing required field';
     echo json_encode($jsonResponse);
@@ -46,21 +46,21 @@ if (!isset($data['message'])) {
 $message = trim(strip_tags($data['message']));
 
 // Validate required fields
-if (empty($data['message'])) {
+if (empty($message)) {
     http_response_code(400);
     $jsonResponse['message'] = 'Missing required field content';
     echo json_encode($jsonResponse);
     exit;
 }
 
-if (strlen($data['message']) < 50) {
+if (strlen($message) < 50) {
     http_response_code(400);
     $jsonResponse['message'] = 'Message fields too short (min 50)';
     echo json_encode($jsonResponse);
     exit;
 }
 
-if (strlen($data['message']) > 512) {
+if (strlen($message) > 512) {
     http_response_code(400);
     $jsonResponse['message'] = 'Message fields too long (max 512)';
     echo json_encode($jsonResponse);
