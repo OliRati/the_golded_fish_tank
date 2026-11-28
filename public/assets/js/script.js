@@ -676,12 +676,18 @@ newUserForm.addEventListener('submit', (event) => {
 
     // Transmit data to server
 
+    const request = {
+        'email': data['email'],
+        'name': data['username'],
+        'password': data['userpass']
+    };
+
     fetch('./php/adduser.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(request)
     }).then(response => {
         if (!response.ok)
             throw new Error('Network response was not ok');

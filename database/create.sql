@@ -19,7 +19,8 @@ CREATE TABLE
         `password` varchar(255) NOT NULL,
         `creation_date` DATETIME NOT NULL,
         `active` BOOLEAN NOT NULL DEFAULT false,
-        PRIMARY KEY (`id_user`)
+        PRIMARY KEY (`id_user`),
+        UNIQUE (`name`)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE

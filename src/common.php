@@ -46,19 +46,19 @@ function checkPassword($pdo, $name, $password)
         ':name' => $name
     ]);
 
-    if ($state) {
-        $storedPasswordHash = $stmt->fetch();
+    if (!$state)
+        return false;
 
-        if (!empty($storedPasswordHash)) {
-            $passwordHash = md5($password);
-            if ($passwordHash === $storedPasswordHash['password']) {
-                $_SESSION['user_id'] = $storedPasswordHash['id_user'];
-                return true;
-            }
-        }
-    }
+    $user = $stmt->fetch();
 
-    return false;
+    if (empty($user))
+        return false;
+
+    if (!password_verify($password, $user['password']))
+        return false;
+
+    $_SESSION['user_id'] = $user['id_user'];
+    return true;
 }
 
 function getForumMessages($pdo)
@@ -156,7 +156,27 @@ function addContactForm($pdo, $contactForm)
         ':phone' => $contactForm['phone'],
         ':message' => $contactForm['message'],
         ':puballowed' => ($contactForm['puballowed'] === "true") ? '1' : '0'
-        ]);
+    ]);
+
+    return $state;
+}
+
+function addUser($pdo, $newUser)
+{
+    date_default_timezone_set('GMT');
+
+    $password_hash = password_hash($newUser['password'], PASSWORD_DEFAULT);
+
+    $sql = "INSERT INTO `user` ( `name`, `email`, `password`, `creation_date`, `active`)
+            VALUES ( :name, :email, :password, :creation_date, :active );";
+    $stmt = $pdo->prepare($sql);
+    $state = $stmt->execute([
+        ':name' => $newUser['name'],
+        ':email' => $newUser['email'],
+        ':password' => $password_hash,
+        ':creation_date' => date("Y-m-d G:i:s"),
+        ':active' => 0
+    ]);
 
     return $state;
 }
