@@ -14,10 +14,11 @@ DROP TABLE IF EXISTS `contact`;
 CREATE TABLE
     `user` (
         `id_user` int NOT NULL AUTO_INCREMENT,
-        `name` varchar(50) NOT NULL,
-        `email` varchar(50) NOT NULL,
-        `password` varchar(50) NOT NULL,
+        `name` varchar(255) NOT NULL,
+        `email` varchar(255) NOT NULL,
+        `password` varchar(255) NOT NULL,
         `creation_date` DATETIME NOT NULL,
+        `active` BOOLEAN NOT NULL DEFAULT false,
         PRIMARY KEY (`id_user`)
     ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
@@ -39,9 +40,9 @@ CREATE TABLE
     `contact` (
         `id_contact` int NOT NULL AUTO_INCREMENT,
         `contact_date` DATETIME NOT NULL,
-        `name` varchar(256) NOT NULL,
-        `email` varchar(256) NOT NULL,
-        `phone` varchar(128) NOT NULL,
+        `name` varchar(255) NOT NULL,
+        `email` varchar(255) NOT NULL,
+        `phone` varchar(20) NOT NULL,
         `message` varchar(1024) NOT NULL,
         `puballowed` BOOLEAN,
         PRIMARY KEY (`id_contact`)

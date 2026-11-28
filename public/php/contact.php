@@ -42,7 +42,7 @@ if (empty($data['name']) || empty($data['email']) || empty($data['phone']) || em
     exit;
 }
 
-if (!is_string($data['name']) || !is_string($data['email']) || !is_string($data['phone']) || !is_string($data['message'])) {
+if (!is_string($data['name']) || !is_string($data['email']) || !is_string($data['phone']) || !is_string($data['message']) || !is_string($data['puballowed'])) {
     http_response_code(400);
     $jsonResponse['message'] = 'Bad JSON required type fields';
     echo json_encode($jsonResponse);

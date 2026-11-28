@@ -40,7 +40,7 @@ function getDBConnection()
 
 function checkPassword($pdo, $name, $password)
 {
-    $sql = "SELECT `password`, `id_user` FROM `user` WHERE `name` = :name;";
+    $sql = "SELECT `password`, `id_user` FROM `user` WHERE `active` = true AND `name` = :name;";
     $stmt = $pdo->prepare($sql);
     $state = $stmt->execute([
         ':name' => $name

@@ -9,7 +9,8 @@ INSERT INTO
         `name`,
         `email`,
         `password`,
-        `creation_date`
+        `creation_date`,
+        `active`
     )
 VALUES
     (
@@ -17,98 +18,112 @@ VALUES
         'Claire B.',
         'claire.b@fake.foo',
         MD5 ('nopassword'),
-        '2025-02-14 12:00:00'
+        '2025-02-14 12:00:00',
+        false
     ),
     (
         2,
         'Pierre M.',
         'pierre@fake.foo',
         MD5 ('nopassword'),
-        '2025-02-28 12:00:00'
+        '2025-02-28 12:00:00',
+        false
     ),
     (
         3,
         'Mathilde D.',
         'mathilde@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-03 12:00:00'
+        '2025-03-03 12:00:00',
+        false
     ),
     (
         4,
         'Jean-Marc D.',
         'jean.marc@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-05 12:00:00'
+        '2025-03-05 12:00:00',
+        false
     ),
     (
         5,
         'Sophie R.',
         'sophie@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-15 12:00:00'
+        '2025-03-15 12:00:00',
+        false
     ),
     (
         6,
         'Marie L.',
         'marie@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-23 12:00:00'
+        '2025-03-23 12:00:00',
+        false
     ),
     (
         7,
         'Paul M.',
         'paul@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-27 12:00:00'
+        '2025-03-27 12:00:00',
+        false
     ),
     (
         8,
         'Claire T.',
         'claire.t@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-19 12:00:00'
+        '2025-03-19 12:00:00',
+        false
     ),
     (
         9,
         'Lucas B.',
         'lucas@fake.foo',
         MD5 ('nopassword'),
-        '2025-03-07 12:00:00'
+        '2025-03-07 12:00:00',
+        false
     ),
     (
         10,
         'Jacques M.',
         'jacques@fake.foo',
         MD5 ('nopassword'),
-        '2025-02-26 12:00:00'
+        '2025-02-26 12:00:00',
+        false
     ),
     (
         11,
         'Matthieu L.',
         'matthieu@fake.foo',
         MD5 ('nopassword'),
-        '2025-02-19 12:00:00'
+        '2025-02-19 12:00:00',
+        false
     ),
     (
         12,
         'Martine B.',
         'martine@fake.foo',
         MD5 ('nopassword'),
-        '2025-01-31 12:00:00'
+        '2025-01-31 12:00:00',
+        false
     ),
     (
         13,
         'Georges M.',
         'georges@fake.foo',
         MD5 ('nopassword'),
-        '2025-01-27 12:00:00'
+        '2025-01-27 12:00:00',
+        false
     ),
     (
         14,
         'admin',
         'admin@fake.foo',
         MD5 ('password'),
-        '2025-01-01 12:00:00'
+        '2025-01-01 12:00:00',
+        false
     );
 
 INSERT INTO
