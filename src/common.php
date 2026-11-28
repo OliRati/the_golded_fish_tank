@@ -167,16 +167,21 @@ function addUser($pdo, $newUser)
 
     $password_hash = password_hash($newUser['password'], PASSWORD_DEFAULT);
 
-    $sql = "INSERT INTO `user` ( `name`, `email`, `password`, `creation_date`, `active`)
+    try {
+        $sql = "INSERT INTO `user` ( `name`, `email`, `password`, `creation_date`, `active`)
             VALUES ( :name, :email, :password, :creation_date, :active );";
-    $stmt = $pdo->prepare($sql);
-    $state = $stmt->execute([
-        ':name' => $newUser['name'],
-        ':email' => $newUser['email'],
-        ':password' => $password_hash,
-        ':creation_date' => date("Y-m-d G:i:s"),
-        ':active' => 0
-    ]);
+        $stmt = $pdo->prepare($sql);
+        $state = $stmt->execute([
+            ':name' => $newUser['name'],
+            ':email' => $newUser['email'],
+            ':password' => $password_hash,
+            ':creation_date' => date("Y-m-d G:i:s"),
+            ':active' => 0
+        ]);
+    } catch (PDOException $e) {
+        error_log('SQL Error [' . $e->getCode() . '] : ' . $e->getMessage());
+        return false;
+    }
 
     return $state;
 }

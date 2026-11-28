@@ -61,7 +61,7 @@ $newUser = [
 $pdo = getDBConnection();
 if (!addUser($pdo, $newUser)) {
     error_log("Error: Failed to add new user " . $data['name']);
-    $jsonResponse['message'] = 'Erreur du serveur. Votre compte n\'a pas été créé.';
+    $jsonResponse['message'] = 'La création de votre compte a échouée.';
     echo json_encode($jsonResponse);
     exit;
 }
