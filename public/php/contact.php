@@ -42,6 +42,13 @@ if (empty($data['name']) || empty($data['email']) || empty($data['phone']) || em
     exit;
 }
 
+if (!is_string($data['name']) || !is_string($data['email']) || !is_string($data['phone']) || !is_string($data['message'])) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Bad JSON required type fields';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
 // Cleanup user transmitted datas
 $name = trim(strip_tags($data['name']));
 $email = trim(strip_tags($data['email']));
@@ -70,6 +77,13 @@ $phoneIsValid = preg_match('/^0[1-9][0-9]{8}$/', $phoneDigits) === 1
 if (!$phoneIsValid) {
     http_response_code(400);
     $jsonResponse['message'] = 'Veuillez saisir un numéro de téléphone valide.';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+if (strlen($message) < 20 || strlen($message) > 512) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Votre message doit faire entre 20 et 512 caractères.';
     echo json_encode($jsonResponse);
     exit;
 }

@@ -5,12 +5,30 @@ let loggedIn = false;
 
 /* General functions */
 
-function errorMessage(message) {
-    return '<p class="errormessage">' + message + '</p>';
+function errorMessage(anchor, message) {
+    const element = document.getElementById(anchor);
+    if (element) {
+        element.classList.remove('successmessage');
+        element.classList.add('errormessage');
+        element.innerText = message;
+    }
 }
 
-function successMessage(message) {
-    return '<p class="successmessage">' + message + '</p>';
+function successMessage(anchor, message) {
+    const element = document.getElementById(anchor);
+    if (element) {
+        element.classList.remove('errormessage');
+        element.classList.add('successmessage');
+        element.innerText = message;
+    }
+}
+
+function clearMessage(anchor) {
+    const element = document.getElementById(anchor);
+    if (element) {
+        element.classList.remove('successmessage', 'errormessage');
+        element.innerText = '';
+    }
 }
 
 /* Hamburger menu */
@@ -110,6 +128,10 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
         errors.push('Vous devez saisir un message.');
     }
 
+    if ((data['message'].length < 20) || (data['message'].length > 512)) {
+        errors.push('Votre message doit faire entre 20 et 512 caractères');
+    }
+
     // Reset form
     function resetContactForm() {
         document.getElementById('contactFormName').value = '';
@@ -117,11 +139,11 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
         document.getElementById('contactFormPhone').value = '';
         document.getElementById('contactFormMessage').value = '';
         document.getElementById('contactFormTerms').checked = false;
-        document.getElementById('errorForm').innerHTML = "";
+        clearMessage('errorForm');
     }
 
     if (errors.length > 0) {
-        document.getElementById('errorForm').innerHTML = errorMessage(errors.join('<br>'));
+        errorMessage('errorForm', errors.join('\n'));
     } else {
         // Send form to server
         fetch('./php/contact.php', {
@@ -137,21 +159,21 @@ document.getElementById('contactForm').addEventListener('submit', (event) => {
             return response.json();
         }).then(data => {
             if (data.success) {
-                document.getElementById('errorForm').innerHTML = successMessage('Votre message a bien été envoyé.');
+                successMessage('errorForm', 'Votre message a bien été envoyé.');
 
                 setTimeout(() => {
                     resetContactForm();
                 }, 3000);
 
             } else {
-                document.getElementById('errorForm').innerHTML = errorMessage(data.message);
+                errorMessage('errorForm', data.message);
 
                 setTimeout(() => {
-                    document.getElementById('errorForm').innerHTML = "";
+                    clearMessage('errorForm');
                 }, 5000);
             }
         }).catch(error => {
-            document.getElementById('errorForm').innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
+            errorMessage('errorForm', 'Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
             console.error('There has been a problem with your fetch operation:', error);
         });
     }
@@ -171,10 +193,28 @@ function displayReviewData() {
     let added = 0;
 
     for (let i = reviewsStartIndex; i < Math.min(reviews.length, reviewsStartIndex + 3); i++) {
-        let reviewItem = document.createElement('div');
+        const reviewItem = document.createElement('div');
         reviewItem.classList.add('article');
         reviewItem.classList.add('colorlightgray');
-        reviewItem.innerHTML = '<div class="horodatage">Avis du ' + reviews[i].date + ' de ' + reviews[i].name + '</div><hr><div class="question">' + reviews[i].message + '</div><div class="response">' + reviews[i].response + '</div>';
+
+        const reviewHeader = document.createElement('div');
+        reviewHeader.classList.add('horodatage');
+        reviewHeader.innerText = 'Avis du ' + reviews[i].date + ' de ' + reviews[i].name;
+        reviewItem.appendChild(reviewHeader);
+        
+        const reviewSeparator = document.createElement('hr');
+        reviewItem.appendChild(reviewSeparator);
+
+        const reviewText = document.createElement('div');
+        reviewText.classList.add('question');
+        reviewText.innerText = reviews[i].message;
+        reviewItem.appendChild(reviewText);
+
+        const reviewResponse = document.createElement('div');
+        reviewResponse.classList.add('response');
+        reviewResponse.innerText = reviews[i].response; 
+        reviewItem.appendChild(reviewResponse);
+
         reviewsList.appendChild(reviewItem);
         added++;
     }
@@ -200,7 +240,25 @@ function displayForumData() {
         let forumItem = document.createElement('div');
         forumItem.classList.add('article');
         forumItem.classList.add('colorlightgray');
-        forumItem.innerHTML = '<div class="horodatage">Demande du ' + forum[i].date + ' de ' + forum[i].name + '</div><hr><div class="question">' + forum[i].message + '</div><div class="response">' + forum[i].response + '</div>';
+
+        const forumHeader = document.createElement('div');
+        forumHeader.classList.add('horodatage');
+        forumHeader.innerText = 'Demande du ' + forum[i].date + ' de ' + forum[i].name;
+        forumItem.appendChild(forumHeader);
+        
+        const forumSeparator = document.createElement('hr');
+        forumItem.appendChild(forumSeparator);
+
+        const forumQuestion = document.createElement('div');
+        forumQuestion.classList.add('question');
+        forumQuestion.innerText = forum[i].message;
+        forumItem.appendChild(forumQuestion);
+        
+        const forumResponse = document.createElement('div');
+        forumResponse.classList.add('response');
+        forumResponse.innerText = forum[i].response;
+        forumItem.appendChild(forumResponse);
+
         forumList.appendChild(forumItem);
         added++;
     }
@@ -299,8 +357,7 @@ async function doUserLogin(username, password) {
 function requestLogin(caller) {
     const loginForm = document.getElementById("loginForm");
     const createUserForm = document.getElementById("createUserForm");
-    const loginError = document.getElementById("loginError");
-    loginError.innerHTML = "";
+    clearMessage('loginError');
 
     function moveInLoginFrame() {
         loginFrame.style.display = "block";
@@ -333,19 +390,19 @@ function requestLogin(caller) {
         // Check form data
 
         if (data['username'].length < 2) {
-            loginError.innerHTML = errorMessage('Saisie incorrecte, entrez un nom d\'utilisateur valide !');
+            errorMessage('loginError', 'Saisie incorrecte, entrez un nom d\'utilisateur valide !');
             return;
         }
 
         if (data['password'].length < 8) {
-            loginError.innerHTML = errorMessage('Saisie incorrecte, entrez un mot de passe valide !');
+            errorMessage('loginError', 'Saisie incorrecte, entrez un mot de passe valide !');
             return;
         }
 
         doUserLogin(data['username'], data['password']).then(logged => {
 
             if (!logged) {
-                loginError.innerHTML = errorMessage('Nom d\'utilisateur et / ou mot de passe incorrecte !');
+                errorMessage('loginError', 'Nom d\'utilisateur et / ou mot de passe incorrecte !');
                 return;
             }
             else {
@@ -357,7 +414,7 @@ function requestLogin(caller) {
                     requestReview();
             }
         }).catch(error => {
-            loginError.innerHTML = errorMessage('Erreur du serveur. Impossible de traiter votre demande.');
+            errorMessage('loginError', 'Erreur du serveur. Impossible de traiter votre demande.');
             console.error('Error:', error);
         });
     }
@@ -373,7 +430,7 @@ function requestLogin(caller) {
 
         newUserFrame.style.display = 'block';
         newUserFrame.style.animation = "moveIn 0.5s forwards";
-        newUserError.innerHTML = "";
+        clearMessage('newUserError');
     }
 
     moveInLoginFrame();
@@ -391,7 +448,6 @@ const newReviewFrame = document.getElementById("newReviewFrame");
 
 function requestForum() {
     const newForumForm = document.getElementById("newForumForm");
-    const forumError = document.getElementById("forumError");
 
     function moveInForumFrame() {
         newForumFrame.style.display = "block";
@@ -423,12 +479,12 @@ function requestForum() {
         // Check form data
 
         if (data['message'].length < 50) {
-            forumError.innerHTML = errorMessage('Complétez votre message ( minimun 50 caractères ) !');
+            errorMessage('forumError', 'Complétez votre message ( minimun 50 caractères ) !');
             return;
         }
 
         if (data['message'].length > 512) {
-            forumError.innerHTML = errorMessage('Raccourcissez votre message ( maximum 512 caractères ) !');
+            errorMessage('forumError', 'Raccourcissez votre message ( maximum 512 caractères ) !');
             return;
         }
 
@@ -447,17 +503,17 @@ function requestForum() {
         }).then(data => {
             if (data.success) {
                 // Reset form
-                forumError.innerHTML = successMessage('Votre message a bien été envoyé.');
+                successMessage('forumError', 'Votre message a bien été envoyé.');
                 setTimeout(() => {
                     moveOutForumFrame();
-                    forumError.innerHTML = '';
+                    clearMessage('forumError');
                     document.getElementById('forumMessage').value = '';
                 }, 3000);
             } else {
                 throw new Error(data.message || 'Unknown error');
             }
         }).catch(error => {
-            forumError.innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
+            errorMessage('forumError', 'Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
             console.error('There has been a problem with your fetch operation:', error);
         });
     }
@@ -474,7 +530,6 @@ function requestForum() {
 function requestReview() {
 
     const newReviewForm = document.getElementById("newReviewForm");
-    const reviewError = document.getElementById("reviewError");
 
     function moveInReviewFrame() {
         newReviewFrame.style.display = "block";
@@ -507,12 +562,12 @@ function requestReview() {
         data['message'] = data['message'].trim();
 
         if (data['message'].length < 50) {
-            reviewError.innerHTML = errorMessage('Complétez votre message ( minimun 50 caractères ) !');
+            errorMessage('reviewError', 'Complétez votre message ( minimun 50 caractères ) !');
             return;
         }
 
         if (data['message'].length > 512) {
-            reviewError.innerHTML = errorMessage('Raccourcissez votre message ( maximum 512 caractères ) !');
+            errorMessage('reviewError', 'Raccourcissez votre message ( maximum 512 caractères ) !');
             return;
         }
 
@@ -531,17 +586,17 @@ function requestReview() {
         }).then(data => {
             if (data.success) {
                 // Reset form
-                reviewError.innerHTML = successMessage('Votre message a bien été envoyé.');
+                successMessage('reviewError', 'Votre message a bien été envoyé.');
                 setTimeout(() => {
                     moveOutReviewFrame();
-                    reviewError.innerHTML = '';
+                    clearMessage('reviewError');
                     document.getElementById('reviewMessage').value = '';
                 }, 3000);
             } else {
                 throw new Error(data.message || 'Unknown error');
             }
         }).catch(error => {
-            reviewError.innerHTML = errorMessage('Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
+            errorMessage('reviewError', 'Un problème est survenu, nous n\'avons pas pu envoyer votre message. Veuillez réessayer plus tard.');
             console.error('There has been a problem with your fetch operation:', error);
         });
     }
@@ -574,7 +629,6 @@ addReview.addEventListener('click', () => {
 /* Create new user functions */
 
 const newUserFrame = document.getElementById("newUserFrame");
-const newUserError = document.getElementById("newUserError");
 
 function moveOutNewUserFrame() {
     newUserFrame.style.animation = "moveOut 0.5s forwards";
@@ -601,22 +655,22 @@ newUserForm.addEventListener('submit', (event) => {
     /* Check username and password coherence */
 
     if (data['email'].length < 5 || data['email'].indexOf('@') === -1) {
-        newUserError.innerHTML = errorMessage('Saisie incorrecte, entrez une adresse email valide !');
+        errorMessage('newUserError', 'Saisie incorrecte, entrez une adresse email valide !');
         return;
     }
 
     if (data['username'].length < 2) {
-        newUserError.innerHTML = errorMessage('Saisie incorrecte, entrez un nom d\'utilisateur valide !');
+        errorMessage('newUserError', 'Saisie incorrecte, entrez un nom d\'utilisateur valide !');
         return;
     }
 
     if (data['userpass'] != data['userpasscheck']) {
-        newUserError.innerHTML = errorMessage('Saisie incorrecte, verifiez les mots de passe !');
+        errorMessage('newUserError', 'Saisie incorrecte, verifiez les mots de passe !');
         return;
     }
 
     if (data['userpass'].length < 8) {
-        newUserError.innerHTML = errorMessage('Pour améliorer votre sécurité, la longueur minimale du mot de passe est de 8 caractères !');
+        errorMessage('newUserError', 'Pour améliorer votre sécurité, la longueur minimale du mot de passe est de 8 caractères !');
         return;
     }
 
@@ -638,10 +692,10 @@ newUserForm.addEventListener('submit', (event) => {
         if (result['success'])
             moveOutNewUserFrame();
         else {
-            newUserError.innerHTML = errorMessage('Erreur du serveur : ' + result['message']);
+            errorMessage('newUserError', 'Erreur du serveur : ' + result['message']);
         }
     }).catch(error => {
-        newUserError.innerHTML = errorMessage('Erreur du serveur. Impossible de traiter votre demande.');
+        errorMessage('newUserError', 'Erreur du serveur. Impossible de traiter votre demande.');
         console.error('Error:', error);
     });
 
