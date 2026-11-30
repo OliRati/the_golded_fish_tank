@@ -16,7 +16,7 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-function getDBConnection()
+function getDBConnection():PDO
 {
     $dsn = "mysql:host=" . DB_HOSTNAME . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
 
@@ -38,7 +38,7 @@ function getDBConnection()
     return $pdo;
 }
 
-function checkPassword($pdo, $name, $password)
+function checkPassword(PDO $pdo, string $name, string $password)
 {
     $sql = "SELECT `password`, `id_user` FROM `user` WHERE `active` = true AND `name` = :name;";
     $stmt = $pdo->prepare($sql);
@@ -61,7 +61,7 @@ function checkPassword($pdo, $name, $password)
     return true;
 }
 
-function getForumMessages($pdo)
+function getForumMessages(PDO $pdo)
 {
     $sql = "SELECT m.message_date as date, u.name, m.question as message, m.response FROM `message` m
             JOIN `user` u
@@ -82,7 +82,7 @@ function getForumMessages($pdo)
     return [];
 }
 
-function addForumMessage($pdo, $id_user, $message)
+function addForumMessage(PDO $pdo, int $id_user, string $message)
 {
     date_default_timezone_set('GMT');
 
@@ -103,7 +103,7 @@ function addForumMessage($pdo, $id_user, $message)
     return false;
 }
 
-function getReviewMessages($pdo)
+function getReviewMessages(PDO $pdo)
 {
     $sql = "SELECT m.message_date as date, u.name, m.question as message, m.response FROM `message` m
             JOIN `user` u
@@ -124,7 +124,7 @@ function getReviewMessages($pdo)
     return [];
 }
 
-function addReviewMessage($pdo, $id_user, $message)
+function addReviewMessage(PDO $pdo, int $id_user, string $message)
 {
     date_default_timezone_set('GMT');
 
@@ -142,7 +142,7 @@ function addReviewMessage($pdo, $id_user, $message)
     return $state;
 }
 
-function addContactForm($pdo, $contactForm)
+function addContactForm(PDO $pdo, array $contactForm)
 {
     date_default_timezone_set('GMT');
 
@@ -161,7 +161,7 @@ function addContactForm($pdo, $contactForm)
     return $state;
 }
 
-function addUser($pdo, $newUser)
+function addUser(PDO $pdo, array $newUser)
 {
     date_default_timezone_set('GMT');
 
