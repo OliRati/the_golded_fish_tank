@@ -35,16 +35,35 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
 }
 
 // Validate required fields
-if (empty($data['name']) || empty($data['email']) || empty($data['phone']) || empty($data['message'])) {
+if (
+    empty($data['name'])
+    || empty($data['email'])
+    || empty($data['phone'])
+    || empty($data['message'])
+    || empty($data['puballowed'])
+) {
     http_response_code(400);
     $jsonResponse['message'] = 'Missing JSON required fields';
     echo json_encode($jsonResponse);
     exit;
 }
 
-if (!is_string($data['name']) || !is_string($data['email']) || !is_string($data['phone']) || !is_string($data['message']) || !is_string($data['puballowed'])) {
+if (
+    !is_string($data['name'])
+    || !is_string($data['email'])
+    || !is_string($data['phone'])
+    || !is_string($data['message'])
+    || !is_string($data['puballowed'])
+) {
     http_response_code(400);
     $jsonResponse['message'] = 'Bad JSON required fields type';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
+if (!in_array($data['puballowed'], [ 'true', 'false' ])) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Bad JSON required field value';
     echo json_encode($jsonResponse);
     exit;
 }
@@ -54,7 +73,7 @@ $name = trim(strip_tags($data['name']));
 $email = trim(strip_tags($data['email']));
 $phone = trim(strip_tags($data['phone']));
 $message = trim(strip_tags($data['message']));
-$puballowed = $data['puballowed'] ?? 'false';
+$puballowed = $data['puballowed'];
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);

@@ -44,6 +44,13 @@ if (empty($data['username']) || empty($data['password'])) {
     exit;
 }
 
+if (!is_string($data['username']) || !is_string($data['password'])) {
+    http_response_code(400);
+    $jsonResponse['message'] = 'Bad JSON required fields';
+    echo json_encode($jsonResponse);
+    exit;
+}
+
 // Cleanup user transmitted datas
 $username = trim(strip_tags($data['username']));
 $password = $data['password'];

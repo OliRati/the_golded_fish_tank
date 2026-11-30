@@ -41,7 +41,7 @@ if (!isset($data['email']) || !isset($data['name']) || !isset($data['password'])
     exit;
 }
 
-if (!is_string($data['email']) || !is_string($data['name']) || !isset($data['password'])) {
+if (!is_string($data['email']) || !is_string($data['name']) || !is_string($data['password'])) {
     http_response_code(400);
     $jsonResponse['message'] = 'Bad JSON required fields type';
     echo json_encode($jsonResponse);
@@ -50,7 +50,7 @@ if (!is_string($data['email']) || !is_string($data['name']) || !isset($data['pas
 
 $email = trim(strip_tags($data['email']));
 $name = trim(strip_tags($data['name']));
-$password = trim(strip_tags($data['password']));
+$password = $data['password'];
 
 $newUser = [
     'email' => $email,
