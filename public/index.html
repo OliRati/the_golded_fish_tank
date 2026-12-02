@@ -17,25 +17,17 @@
 <body>
     <header>
         <div class="element">
-            <div class="innerheader">
-                <div class="hamburgermenu">
-                    <div>
-                        <img id="hamburgericon" src="./assets/img/menu_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.png"
-                            alt="Hamburger menu">
-                    </div>
-                    <div id="hambmenu">
-                        <a href="#mainpage" class="menuItem">Acceuil</a>
-                        <a href="#whoweare" class="menuItem">Qui sommes-nous</a>
-                        <a href="#ourservices" class="menuItem">Nos services</a>
-                        <a href="#contactus" class="menuItem">Contact</a>
-                    </div>
+            <nav class="menucontainer">
+                <div class="menuhamburger">
+                    <img id="hamburgericon" src="./assets/img/menu_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.png"
+                        alt="Hamburger menu">
                 </div>
-                <div class="title">The <span class="golded">Golded</span> Fish Tank</div>
-                <div class="menu">
-                    <a href="#mainpage">Acceuil</a>
-                    <a href="#whoweare">Qui sommes-nous</a>
-                    <a href="#ourservices">Nos services</a>
-                    <a href="#contactus">Contact</a>
+                <div class="menuicon">The <span class="golded">Golded</span> Fish Tank</div>
+                <div class="menuitems">
+                    <a href="#mainpage" class="menuItem">Acceuil</a>
+                    <a href="#whoweare" class="menuItem">Qui sommes-nous</a>
+                    <a href="#ourservices" class="menuItem">Nos services</a>
+                    <a href="#contactus" class="menuItem">Contact</a>
                 </div>
                 <div class="socialheader">
                     <a href="https://www.facebook.fr">
@@ -45,7 +37,7 @@
                         <img class="logoyoutube" src="./assets/img/youtube_logo.png" alt="Youtube logo">
                     </a>
                 </div>
-            </div>
+            </nav>
         </div>
     </header>
 
@@ -417,8 +409,7 @@
                             </div>
                             <label for="contactFormPhone">Téléphone :</label>
                             <div>
-                                <input type="tel" id="contactFormPhone" name="phone"
-                                    pattern="[0-9 \(\).+\-]+" required>
+                                <input type="tel" id="contactFormPhone" name="phone" pattern="[0-9 \(\).+\-]+" required>
                             </div>
                             <label for="contactFormMessage">Votre message :</label>
                             <div>

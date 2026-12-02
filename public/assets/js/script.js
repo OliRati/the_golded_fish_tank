@@ -34,7 +34,7 @@ function clearMessage(anchor) {
 /* Hamburger menu */
 
 const hamburgericon = document.getElementById("hamburgericon");
-const menu = document.getElementById("hambmenu");
+const menu = document.querySelector(".menuitems");
 const menuLink = document.querySelectorAll(".menuItem");
 
 hamburgericon.addEventListener("click", () => {
