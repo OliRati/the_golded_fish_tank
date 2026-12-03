@@ -311,6 +311,14 @@ a:hover {
         display: none;
     }
 
+    .menushowing {
+        animation: unset;
+    }
+
+    .menuhiding {
+        animation: unset;
+    }
+
     .menuitems {
         display: block !important;
         position: unset;
