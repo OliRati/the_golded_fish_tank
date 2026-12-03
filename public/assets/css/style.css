@@ -206,13 +206,16 @@ a:hover {
 
 /* Menu style section */
 
+.menuelement {
+    position: relative;
+}
+
 .menucontainer {
     display: flex;
     margin: 0 0.5rem;
     justify-content: space-between;
     align-items: center;
     height: 100%;
-    position: relative;
 }
 
 .menuhamburger {
@@ -238,19 +241,52 @@ a:hover {
     top: 2.5rem;
     left: 0;
     width: 100%;
-    background-color: black;
+    /* background-color: black; */
     z-index: 1000;
     overflow: hidden;
 }
 
 .menuitems a {
     display: inline-block;
-    padding: 0.5rem 1rem 0.5rem 0;
+    padding: 0.5rem;
     font-size: 1rem;
+    color: unset;
 }
 
 .menuitems a:hover {
     color: #f3c94b;
+}
+
+@keyframes menushowinganim {
+    0% {
+        color: rgba(255, 255, 255, 0);
+        backdrop-filter: blur(0px) opacity(0);
+    }
+
+    100% {
+        color: rgba(255, 255, 255, 1);
+        backdrop-filter: blur(6px) opacity(1);
+    }
+}
+
+@keyframes menuhidinganim {
+    0% {
+        color: rgba(255, 255, 255, 1);
+        backdrop-filter: blur(6px) opacity(1);
+    }
+
+    100% {
+        color: rgba(255, 255, 255, 0);
+        backdrop-filter: blur(0px) opacity(0);
+    }
+}
+
+.menushowing {
+    animation: menushowinganim 0.3s forwards;
+}
+
+.menuhiding {
+    animation: menuhidinganim 0.3s forwards;
 }
 
 .socialheader {
@@ -495,7 +531,8 @@ p::first-letter {
     width: 100%;
 }
 
-.element {
+.element,
+.menuelement {
     width: 95vw;
     margin: 0 auto;
 }

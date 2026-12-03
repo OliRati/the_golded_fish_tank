@@ -33,26 +33,42 @@ function clearMessage(anchor) {
 
 /* Hamburger menu */
 
-const menuHhamburger = document.querySelector(".menuhamburger");
+const menuHamburger = document.querySelector(".menuhamburger");
 const menu = document.querySelector(".menuitems");
 const menuLink = document.querySelectorAll(".menuItem");
 
-menuHhamburger.addEventListener("click", () => {
-    menu.style.display = menu.style.display === "block" ? "none" : "block";
-    if (menu.style.display === "block") {
-        menuHhamburger.style.animation = "rotateRight 0.5s forwards";
+function showingMenuItems() {
+    menuHamburger.style.animation = "rotateRight 0.3s forwards";
+    menu.style.display = 'block';
+
+    menu.classList.add('menushowing');
+}
+
+function hidingMenuItems() {
+    menuHamburger.style.animation = "rotateLeft 0.3s forwards";
+
+    menu.classList.remove('menushowing');
+    menu.classList.add('menuhiding');
+
+    setTimeout(() => {
+        menu.style.display = 'none';
+        menu.classList.remove('menuhiding');
+    }, 300);
+}
+
+menuHamburger.addEventListener("click", () => {
+    if (menu.style.display === 'block') {
+        hidingMenuItems();
     }
     else {
-        menuHhamburger.style.animation = "rotateLeft 0.5s forwards";
+        showingMenuItems();
     }
 
 });
 
 menuLink.forEach((link) => {
     link.addEventListener("click", () => {
-        menu.style.display = "none";
-
-        menuHhamburger.style.animation = "rotateLeft 0.5s forwards";
+        hidingMenuItems();
     });
 });
 
@@ -201,7 +217,7 @@ function displayReviewData() {
         reviewHeader.classList.add('horodatage');
         reviewHeader.innerText = 'Avis du ' + reviews[i].date + ' de ' + reviews[i].name;
         reviewItem.appendChild(reviewHeader);
-        
+
         const reviewSeparator = document.createElement('hr');
         reviewItem.appendChild(reviewSeparator);
 
@@ -212,7 +228,7 @@ function displayReviewData() {
 
         const reviewResponse = document.createElement('div');
         reviewResponse.classList.add('response');
-        reviewResponse.innerText = reviews[i].response; 
+        reviewResponse.innerText = reviews[i].response;
         reviewItem.appendChild(reviewResponse);
 
         reviewsList.appendChild(reviewItem);
@@ -245,7 +261,7 @@ function displayForumData() {
         forumHeader.classList.add('horodatage');
         forumHeader.innerText = 'Demande du ' + forum[i].date + ' de ' + forum[i].name;
         forumItem.appendChild(forumHeader);
-        
+
         const forumSeparator = document.createElement('hr');
         forumItem.appendChild(forumSeparator);
 
@@ -253,7 +269,7 @@ function displayForumData() {
         forumQuestion.classList.add('question');
         forumQuestion.innerText = forum[i].message;
         forumItem.appendChild(forumQuestion);
-        
+
         const forumResponse = document.createElement('div');
         forumResponse.classList.add('response');
         forumResponse.innerText = forum[i].response;
