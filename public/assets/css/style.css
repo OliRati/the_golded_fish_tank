@@ -204,15 +204,6 @@ a:hover {
     }
 }
 
-#hamburgericon {
-    height: 2rem;
-    width: auto
-}
-
-#hamburgericon:hover {
-    cursor: pointer;
-}
-
 /* Menu style section */
 
 .menucontainer {
@@ -226,6 +217,19 @@ a:hover {
 
 .menuhamburger {
     display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0.3rem;
+}
+
+.menuhamburger img {
+    height: 2rem;
+    width: auto;
+}
+
+.menuhamburger:hover {
+    cursor: pointer;
+    background-color: #444;
 }
 
 .menuitems {
@@ -240,7 +244,7 @@ a:hover {
 }
 
 .menuitems a {
-    display:inline-block;
+    display: inline-block;
     padding: 0.5rem 1rem 0.5rem 0;
     font-size: 1rem;
 }
@@ -249,6 +253,18 @@ a:hover {
     color: #f3c94b;
 }
 
+.socialheader {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.5rem;
+}
+
+@media screen and (min-width:320px) {
+    .socialheader {
+        display: flex;
+    }
+}
 
 @media screen and (min-width: 768px) {
     .menuhamburger {
@@ -296,13 +312,6 @@ a:hover {
 }
 
 /* End of Animated tiles in viewport */
-
-.socialheader {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 0.5rem;
-}
 
 .socialfooter {
     display: flex;
