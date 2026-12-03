@@ -260,11 +260,13 @@ a:hover {
 @keyframes menushowinganim {
     0% {
         color: rgba(255, 255, 255, 0);
+        background-color: rgba(0, 0, 0, 0);
         backdrop-filter: blur(0px) opacity(0);
     }
 
     100% {
         color: rgba(255, 255, 255, 1);
+        background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(6px) opacity(1);
     }
 }
@@ -272,11 +274,13 @@ a:hover {
 @keyframes menuhidinganim {
     0% {
         color: rgba(255, 255, 255, 1);
+        background-color: rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(6px) opacity(1);
     }
 
     100% {
         color: rgba(255, 255, 255, 0);
+        background-color: rgba(0, 0, 0, 0);
         backdrop-filter: blur(0px) opacity(0);
     }
 }
