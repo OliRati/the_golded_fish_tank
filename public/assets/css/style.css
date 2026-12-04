@@ -537,6 +537,7 @@ p::first-letter {
     flex-wrap: wrap;
     width: 100%;
     padding: 1rem 0;
+    gap: 1rem;
 }
 
 .dualcolons>div {
