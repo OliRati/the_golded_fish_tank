@@ -742,7 +742,7 @@ form .checkframe label {
     }
 
     .element {
-        width: 90vw;
+        width: 92vw;
         margin: 0 auto;
     }
 
@@ -752,6 +752,7 @@ form .checkframe label {
 
     .dualcolons {
         flex-wrap: nowrap;
+        gap: unset;
     }
 
     .dualcolons>div {
@@ -790,6 +791,27 @@ form .checkframe label {
     .anchor-section {
         padding-top: 3rem;
         margin-top: -3rem;
+    }
+
+    .tuile {
+        width: 220px;
+    }
+}
+
+@media screen and (min-width:900px) {
+    .tuile {
+        width: 240px;
+    }
+}
+
+@media screen and (min-width:1024px) {
+    .tuile {
+        width: 280px;
+    }
+
+    .element,
+    .menuelement {
+        width: 95vw;
     }
 }
 
